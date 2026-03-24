@@ -9,65 +9,71 @@
     <style>
         :root { --primary-blue: #004a80; }
         body { background-color: #f4f7f6; font-family: 'Segoe UI', sans-serif; }
+        
+        /* Estilo da Interface Web */
         .input-card { max-width: 700px; margin: 30px auto; border: none; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
         .card-header { background-color: var(--primary-blue); color: white; border-radius: 12px 12px 0 0 !important; padding: 1.5rem; }
-        
         .logo-form { width: 150px; margin-bottom: 15px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.3)); }
+
+        /* ============================================================
+           CONFIGURAÇÃO DO PDF (PADRÃO A4 CMC)
+           ============================================================ */
         
-        /* =========================================
-           A4 PERFEITO: 1 PÁGINA FIXA E CONTROLADA
-           ========================================= */
+        /* Em vez de display:none, enviamos para fora da tela para garantir renderização */
         #container-pdf {
-            display: none; 
+            position: absolute;
+            left: -9999px;
+            top: 0;
         }
 
         #doc-pdf { 
             width: 210mm; 
-            height: 296mm; 
-            padding: 0 20mm 15mm 20mm; 
+            min-height: 297mm; 
+            padding: 20mm; 
             box-sizing: border-box; 
             background: white; 
             font-family: Arial, sans-serif; 
             font-size: 12pt; 
             color: black; 
-            line-height: 1.3;
-            overflow: hidden; 
+            line-height: 1.5;
         }
 
-        #doc-pdf p { margin-top: 0; margin-bottom: 10px; }
+        #doc-pdf p { margin-top: 0; margin-bottom: 12px; }
         
-        /* Ajuste 1: Mais espaço após o brasão (50px embaixo) */
         .brasao-pdf { 
             width: 140px; 
             display: block; 
-            margin: 0 auto 50px auto; 
-            padding-top: 0;
+            margin: 0 auto 40px auto; 
         }
         
         .titulo-pdf { 
-            font-family: Arial, sans-serif;
             font-size: 13pt; 
             text-align: center; 
             text-decoration: underline; 
-            margin: 15px 0 25px 0; 
+            margin: 20px 0 30px 0; 
             font-weight: bold;
+            text-transform: uppercase;
         }
         
-        .texto-justificado { text-align: justify; }
+        .texto-justificado { text-align: justify; text-justify: inter-word; }
         
-        /* Ajuste 2: Mais espaço para a assinatura (70px em cima) */
         .sig-line { 
             border-top: 1px solid black; 
             width: 300px; 
-            margin: 70px auto 5px auto; 
+            margin: 60px auto 5px auto; 
         }
         
         .obs-final {
-            font-family: Arial, sans-serif;
-            font-size: 11pt;
-            font-weight: normal;
+            font-size: 10pt;
             text-align: justify;
-            margin-top: 25px;
+            margin-top: 30px;
+            color: #444;
+            border-top: 1px dashed #ccc;
+            padding-top: 10px;
+        }
+
+        @media print {
+            .no-print { display: none; }
         }
     </style>
 </head>
@@ -76,7 +82,7 @@
 <div class="container no-print">
     <div class="card input-card">
         <div class="card-header text-center">
-            <img src="logo.png" alt="Câmara Municipal de Curitiba" class="logo-form">
+            <img src="logo.png" alt="CMC" class="logo-form">
             <h4 class="mb-0">Requerimento de Retroativo</h4>
             <small>Lei Municipal nº 16.643/2025</small>
         </div>
@@ -86,7 +92,7 @@
                 <h6 class="text-primary fw-bold mb-3 border-bottom pb-2">Identificação do Requerente</h6>
                 <div class="mb-3">
                     <label class="form-label">Nome Completo</label>
-                    <input type="text" id="in_nome" class="form-control" required>
+                    <input type="text" id="in_nome" class="form-control" placeholder="Ex: João da Silva" required>
                 </div>
                 <div class="row mb-3">
                     <div class="col-md-6">
@@ -95,7 +101,7 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">CPF</label>
-                        <input type="text" id="in_cpf" class="form-control" required>
+                        <input type="text" id="in_cpf" class="form-control" placeholder="000.000.000-00" required>
                     </div>
                 </div>
                 <div class="mb-3">
@@ -103,7 +109,7 @@
                     <input type="text" id="in_endereco" class="form-control" required>
                 </div>
 
-                <h6 class="text-primary fw-bold mb-3 mt-4 border-bottom pb-2">Dados Bancários para Depósito</h6>
+                <h6 class="text-primary fw-bold mb-3 mt-4 border-bottom pb-2">Dados Bancários</h6>
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label class="form-label">Banco</label>
@@ -132,7 +138,7 @@
                 </div>
 
                 <button type="button" onclick="processarTudo()" class="btn btn-primary w-100 py-3 fw-bold shadow-sm">
-                    GERAR REQUERIMENTO E SALVAR DADOS
+                    GERAR REQUERIMENTO OFICIAL (PDF)
                 </button>
             </form>
         </div>
@@ -141,53 +147,55 @@
 
 <div id="container-pdf">
     <div id="doc-pdf">
-        <img src="logo.png" alt="Câmara Municipal de Curitiba" class="brasao-pdf">
+        <img src="logo.png" alt="Brasão" class="brasao-pdf">
         
-        <p style="font-weight: bold; margin-bottom: 5px;">À Diretoria de Gestão de Pessoas,</p>
+        <p style="font-weight: bold;">À Diretoria de Gestão de Pessoas,</p>
         
-        <div class="titulo-pdf">REQUERIMENTO DE PAGAMENTO DE RETROATIVO DE REAJUSTE REMUNERATÓRIO</div>
+        <div class="titulo-pdf">REQUERIMENTO DE PAGAMENTO DE RETROATIVO</div>
 
         <p class="texto-justificado">
-            Eu, <span id="out_nome" style="font-weight: bold;"></span>, RG nº <span id="out_rg" style="font-weight: bold;"></span>, 
-            CPF nº <span id="out_cpf" style="font-weight: bold;"></span>, endereço <span id="out_endereco" style="font-weight: bold;"></span>, 
-            venho requerer o pagamento dos valores retroativos decorrentes do reajuste linear concedido pela Lei Municipal nº 16.643/2025 de Curitiba.
+            Eu, <span id="out_nome" style="font-weight: bold; text-transform: uppercase;"></span>, portador do RG nº <span id="out_rg" style="font-weight: bold;"></span> e inscrito no 
+            CPF nº <span id="out_cpf" style="font-weight: bold;"></span>, residente e domiciliado no endereço <span id="out_endereco"></span>, 
+            venho requerer o pagamento dos valores retroativos decorrentes do reajuste linear concedido pela <b>Lei Municipal nº 16.643/2025</b> da Câmara Municipal de Curitiba.
         </p>
 
-        <p class="texto-justificado" style="margin-top: 15px;">Solicito que o pagamento seja depositado na conta corrente (conta de mesma titularidade do requerente):</p>
-        <p style="margin-left: 20px; margin-bottom: 5px;">
-            BANCO: <span id="out_banco"></span><br>
-            AGÊNCIA: <span id="out_agencia"></span><br>
-            CONTA-CORRENTE: <span id="out_conta"></span>
-        </p>
+        <p class="texto-justificado" style="margin-top: 20px;">Solicito que o crédito seja efetuado na conta bancária de minha titularidade abaixo descrita:</p>
+        <div style="margin-left: 10mm; background: #f9f9f9; padding: 10px; border-radius: 5px;">
+            <b>BANCO:</b> <span id="out_banco"></span><br>
+            <b>AGÊNCIA:</b> <span id="out_agencia"></span><br>
+            <b>CONTA-CORRENTE:</b> <span id="out_conta"></span>
+        </div>
 
-        <p style="margin-top: 15px; margin-bottom: 5px;">Dados de contato:</p>
-        <p style="margin-left: 20px;">
+        <p style="margin-top: 20px;"><b>Dados para contato:</b></p>
+        <p style="margin-left: 10mm;">
             E-MAIL: <span id="out_email"></span><br>
             TELEFONE: <span id="out_tel"></span>
         </p>
 
-        <p style="text-align: right; margin-top: 40px;">Curitiba, <span id="out_hoje"></span>.</p>
+        <p style="text-align: right; margin-top: 50px;">Curitiba, <span id="out_hoje"></span>.</p>
 
         <div class="sig-line"></div>
-        <p style="text-align: center;">Assinatura do requerente</p>
+        <p style="text-align: center; font-weight: bold;">Assinatura do Requerente</p>
 
         <div class="obs-final">
-            (Obs.: anexar ao presente, cópia do documento de identificação do requerente e cópia do comprovante de endereço atualizado do requerente)
+            <b>Nota:</b> É obrigatório anexar a este requerimento a cópia do documento de identidade com foto e o comprovante de residência atualizado, conforme normas da Diretoria de Gestão de Pessoas[cite: 134].
         </div>
     </div>
 </div>
 
 <script>
-    // IMPORTANTE: COLE AQUI A URL DO SEU GOOGLE APPS SCRIPT MANTENDO AS ASPAS SIMPLES
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbYFe2GNXeS7DGQW73pjC7tey4VxQ2Aq2uZYt5z5FcRJrMr5i3g-8CchMzooe02w96/exec';
+    const SCRIPT_URL = 'SUA_URL_DO_GOOGLE_SCRIPT';
 
     async function processarTudo() {
         const form = document.getElementById('formRetroativo');
+        
         if(!form.checkValidity()) { 
-            alert("Por favor, preencha todos os campos do formulário."); 
+            alert("Por favor, preencha todos os campos obrigatórios."); 
+            form.reportValidity();
             return; 
         }
 
+        // 1. Coleta os dados
         const dados = {
             nome: document.getElementById('in_nome').value,
             rg: document.getElementById('in_rg').value,
@@ -200,6 +208,7 @@
             tel: document.getElementById('in_tel').value
         };
 
+        // 2. Preenche o template invisível
         document.getElementById('out_nome').innerText = dados.nome;
         document.getElementById('out_rg').innerText = dados.rg;
         document.getElementById('out_cpf').innerText = dados.cpf;
@@ -211,34 +220,39 @@
         document.getElementById('out_tel').innerText = dados.tel;
         
         const hoje = new Date();
-        document.getElementById('out_hoje').innerText = `${hoje.getDate()} de ${hoje.toLocaleString('pt-br', {month: 'long'})} de ${hoje.getFullYear()}`;
+        document.getElementById('out_hoje').innerText = hoje.toLocaleDateString('pt-br', { day: '2-digit', month: 'long', year: 'numeric' });
+
+        // 3. Configuração do PDF
+        const elemento = document.getElementById('doc-pdf');
+        const opt = {
+            margin: 0,
+            filename: `Requerimento_Retroativo_${dados.nome.replace(/\s+/g, '_')}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { 
+                scale: 2, 
+                useCORS: true, 
+                letterRendering: true,
+                scrollY: 0
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
 
         try {
-            if(SCRIPT_URL !== 'SUA_URL_AQUI') {
+            // Envio para o banco de dados (Google Sheets)
+            if(SCRIPT_URL !== 'SUA_URL_DO_GOOGLE_SCRIPT') {
                 fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(dados) });
             }
 
-            const container = document.getElementById('container-pdf');
-            const elemento = document.getElementById('doc-pdf');
-            
-            container.style.display = 'block'; 
-            
-            const opt = {
-                margin: 0, 
-                filename: `Requerimento_${dados.nome}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true }, 
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
+            // Aguarda um pequeno tempo para o navegador processar as trocas de texto antes do "print"
+            await new Promise(r => setTimeout(r, 300));
 
+            // Gera o PDF
             await html2pdf().set(opt).from(elemento).save();
-            container.style.display = 'none'; 
             
-            alert("Requerimento gerado com sucesso!");
-            form.reset();
+            alert("PDF gerado com sucesso!");
         } catch (e) {
             console.error(e);
-            alert("Erro ao gerar o PDF.");
+            alert("Erro na geração do documento.");
         }
     }
 </script>
